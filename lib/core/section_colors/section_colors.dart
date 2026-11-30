@@ -10,6 +10,13 @@ final class SectionColors {
 
   static const none = SectionColors();
 
+  /// The look the app ships with: what a device without saved colours
+  /// (or after a reset) shows. Fields left null follow the theme.
+  static const defaults = SectionColors(
+    background: Color(0xFFF0F0F0),
+    appBackground: Color(0xFFFFF1E3),
+  );
+
   final Color? background;
   final Color? text;
 

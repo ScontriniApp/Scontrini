@@ -18,10 +18,13 @@ class SectionColorsNotifier extends Notifier<SectionColors> {
   @override
   SectionColors build() => ref.watch(sectionColorsStoreProvider).read();
 
-  /// Applies [colors] and saves them.
+  /// Applies [colors] and saves them. Then shows what the store holds: the
+  /// device's store turns a reset (null) into [SectionColors.defaults].
   Future<void> select(SectionColors colors) async {
     if (colors == state) return;
     state = colors;
-    await ref.read(sectionColorsStoreProvider).write(colors);
+    final store = ref.read(sectionColorsStoreProvider);
+    await store.write(colors);
+    if (ref.mounted) state = store.read();
   }
 }

@@ -31,25 +31,25 @@ class PaperParams implements TiltKnobs {
     this.creases = 1,
     this.crumple = 1,
     this.sharpness = 0.85,
-    this.depth = 0.5,
+    this.depth = 1.025,
     this.lightDistance = 1500,
     this.cameraDistance = 1800,
     this.cameraTilt = 0.3,
     this.cameraTurn = math.pi / 2,
-    this.ambient = 0.3,
-    this.occlusion = 0.8,
-    this.shadow = 0.8,
-    this.softness = 1,
-    this.sheen = 0.08,
-    this.roughness = 0.6,
+    this.ambient = 0.716,
+    this.occlusion = 1.031,
+    this.shadow = 0.89,
+    this.softness = 0.728,
+    this.sheen = 0,
+    this.roughness = 0.207,
     this.fibres = 1,
-    this.edge = 0.45,
+    this.edge = 0,
     this.levels = 0,
     this.pixel = 2,
     this.ink = PaperInk.thermal,
-    this.inkFade = 0.05,
-    this.lines = 0.2,
-    this.dropout = 0.1,
+    this.inkFade = 0.227,
+    this.lines = 0.416,
+    this.dropout = 0.277,
     this.torn = 6,
     this.corner = 0,
     this.dropShadow = 0.22,
@@ -417,7 +417,7 @@ class PaperParams implements TiltKnobs {
 /// the room, while the phone tilts.
 @immutable
 class PaperLight {
-  const new({this.azimuth = 2.2, this.elevation = 0.7});
+  const new({this.azimuth = 2.487, this.elevation = 0.693});
 
   /// Reads [toJson]'s output; missing values keep their defaults.
   factory fromJson(Map<String, Object?> json) {

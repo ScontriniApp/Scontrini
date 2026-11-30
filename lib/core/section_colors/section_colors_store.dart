@@ -24,8 +24,8 @@ class MemorySectionColorsStore implements SectionColorsStore {
   Future<void> write(SectionColors colors) async => _colors = colors;
 }
 
-/// The device's shared preferences: three ARGB integers, absent for the
-/// theme's colour.
+/// The device's shared preferences: three ARGB integers; an absent one is
+/// [SectionColors.defaults]' colour.
 class PreferencesSectionColorsStore implements SectionColorsStore {
   new(this._preferences);
 
@@ -47,9 +47,9 @@ class PreferencesSectionColorsStore implements SectionColorsStore {
 
   @override
   SectionColors read() => SectionColors(
-    background: _color(_background),
-    text: _color(_text),
-    appBackground: _color(_app),
+    background: _color(_background) ?? SectionColors.defaults.background,
+    text: _color(_text) ?? SectionColors.defaults.text,
+    appBackground: _color(_app) ?? SectionColors.defaults.appBackground,
   );
 
   Color? _color(String key) => switch (_preferences.getInt(key)) {
