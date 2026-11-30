@@ -103,6 +103,49 @@ void main() {
       expect(long.folds.length, greaterThan(short.folds.length * 3));
     });
 
+    test('a segmented sheet keeps its creases when it grows', () {
+      List<(double, double, double)> folds(FoldSurface s) => [
+        for (final f in s.folds) (f.x, f.y, f.slope),
+      ];
+      final one = FoldSurface.generate(
+        width: 360,
+        length: 512,
+        seed: 5,
+        segment: 512,
+      );
+      final two = FoldSurface.generate(
+        width: 360,
+        length: 1024,
+        seed: 5,
+        segment: 512,
+      );
+      // The first block's creases are unchanged, the new ones lie below.
+      expect(folds(two).take(one.folds.length), folds(one));
+      expect(two.folds.skip(one.folds.length).every((f) => f.y >= 512), isTrue);
+      expect(two.folds.length, greaterThan(one.folds.length));
+      // One segment as long as the sheet = the unsegmented sheet.
+      final plain = FoldSurface.generate(width: 360, length: 700, seed: 5);
+      final single = FoldSurface.generate(
+        width: 360,
+        length: 700,
+        seed: 5,
+        segment: 700,
+      );
+      expect(folds(single), folds(plain));
+      // Unsegmented, a longer sheet is laid out afresh (why scrolling
+      // sheets use segments).
+      final longer = FoldSurface.generate(width: 360, length: 1024, seed: 5);
+      final unsegmented = FoldSurface.generate(
+        width: 360,
+        length: 512,
+        seed: 5,
+      );
+      expect(
+        folds(longer).take(unsegmented.folds.length),
+        isNot(folds(unsegmented)),
+      );
+    });
+
     test('huge sheets keep the grid within its limits', () {
       final huge = FoldSurface.generate(
         width: 400,

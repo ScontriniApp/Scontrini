@@ -54,6 +54,52 @@ class Fold {
   }
 }
 
+/// The creases of one [width] × [length] piece of a sheet, [top] px down it.
+List<Fold> _folds({
+  required math.Random random,
+  required double width,
+  required double length,
+  required double top,
+  required double creases,
+  required double crumple,
+  required double round,
+}) {
+  double between(double a, double b) => a + random.nextDouble() * (b - a);
+  double sign() => random.nextBool() ? 1 : -1;
+  final folds = <Fold>[];
+  // Long folds, roughly across the sheet, spread along its length.
+  final expected = creases * length / (width * 0.8);
+  final long = (expected + random.nextDouble()).floor();
+  for (var i = 0; i < long; i++) {
+    folds.add(
+      Fold(
+        x: width * between(0.3, 0.7),
+        y: top + length * (i + between(0.2, 0.8)) / long,
+        angle: between(-0.12, 0.12),
+        slope: sign() * between(0.18, 0.35),
+        halfWidth: width * between(0.3, 0.6),
+        round: round,
+      ),
+    );
+  }
+  // Short crumple creases in any direction.
+  final short = (crumple * 6 * length / width).round();
+  for (var i = 0; i < short; i++) {
+    folds.add(
+      Fold(
+        x: width * random.nextDouble(),
+        y: top + length * random.nextDouble(),
+        angle: between(0, math.pi),
+        slope: sign() * between(0.15, 0.45),
+        halfWidth: width * between(0.06, 0.22),
+        reach: width * between(0.15, 0.5),
+        round: round,
+      ),
+    );
+  }
+  return folds;
+}
+
 /// A crumpled-then-flattened sheet as a height field: the sum of [folds].
 ///
 /// The sheet is [width] × [length] logical pixels, sampled on a
@@ -74,6 +120,12 @@ class FoldSurface {
   /// short random ones (balled up), [sharpness] how knife-edged the creases are
   /// (0 rounded, 1 sharp). [texel] is the grid step in logical px;
   /// it grows for huge sheets so the grid stays within [maxRows].
+  ///
+  /// With a [segment] length the creases are made [segment] by [segment]
+  /// from the top, each piece from its own seed: a sheet that grows (a
+  /// scrolling receipt whose content got longer) keeps every crease it had
+  /// and only gains new ones below. Without it the whole length is one
+  /// piece.
   factory generate({
     required double width,
     required double length,
@@ -81,47 +133,31 @@ class FoldSurface {
     double creases = 1,
     double crumple = 1,
     double sharpness = 0.85,
+    double? segment,
     double texel = 2,
     int maxColumns = 512,
     int maxRows = 4096,
   }) {
     assert(width > 0 && length > 0, 'empty sheet');
-    final random = math.Random(seed);
-    double between(double a, double b) => a + random.nextDouble() * (b - a);
-    double sign() => random.nextBool() ? 1 : -1;
+    assert(segment == null || segment > 0, 'empty segment');
     final round = 0.004 + 0.12 * (1 - sharpness.clamp(0.0, 1.0));
+    final piece = segment ?? length;
+    final pieces = math.max(1, (length / piece - 1e-6).ceil());
 
-    final folds = <Fold>[];
-    // Long folds, roughly across the sheet, spread along its length.
-    final expected = creases * length / (width * 0.8);
-    final long = (expected + random.nextDouble()).floor();
-    for (var i = 0; i < long; i++) {
-      folds.add(
-        Fold(
-          x: width * between(0.3, 0.7),
-          y: length * (i + between(0.2, 0.8)) / long,
-          angle: between(-0.12, 0.12),
-          slope: sign() * between(0.18, 0.35),
-          halfWidth: width * between(0.3, 0.6),
+    final folds = <Fold>[
+      for (var i = 0; i < pieces; i++)
+        ..._folds(
+          // The first piece keeps the plain seed: an unsegmented sheet's
+          // creases are the ones it always had.
+          random: math.Random(i == 0 ? seed : Object.hash(seed, i)),
+          width: width,
+          length: piece,
+          top: i * piece,
+          creases: creases,
+          crumple: crumple,
           round: round,
         ),
-      );
-    }
-    // Short crumple creases in any direction.
-    final short = (crumple * 6 * length / width).round();
-    for (var i = 0; i < short; i++) {
-      folds.add(
-        Fold(
-          x: width * random.nextDouble(),
-          y: length * random.nextDouble(),
-          angle: between(0, math.pi),
-          slope: sign() * between(0.15, 0.45),
-          halfWidth: width * between(0.06, 0.22),
-          reach: width * between(0.15, 0.5),
-          round: round,
-        ),
-      );
-    }
+    ];
 
     return FoldSurface.fromFolds(
       folds,

@@ -171,6 +171,7 @@ typedef _MapSpec = ({
   double creases,
   double crumple,
   double sharpness,
+  double? segment,
 });
 
 _MapData _buildMap(_MapSpec spec) {
@@ -181,6 +182,7 @@ _MapData _buildMap(_MapSpec spec) {
     creases: spec.creases,
     crumple: spec.crumple,
     sharpness: spec.sharpness,
+    segment: spec.segment,
   );
   return (
     rgba: surface.toRgba(),
@@ -424,6 +426,7 @@ class _PaperBubbleState extends ConsumerState<PaperBubble> {
       p.creases,
       p.crumple,
       p.sharpness,
+      widget.controller == null,
       sheet.width.round(),
       sheet.height.round(),
     );
@@ -437,6 +440,10 @@ class _PaperBubbleState extends ConsumerState<PaperBubble> {
       creases: p.creases,
       crumple: p.crumple,
       sharpness: p.sharpness,
+      // A scrolling sheet grows by blocks: its creases are made block by
+      // block, so growing keeps the ones it had (the paper stays the same
+      // when a selected row shows its buttons).
+      segment: widget.controller == null ? null : PaperBubble.sheetBlock,
     );
     void decode(_MapData data) {
       if (!mounted || request != _mapRequest) return;
