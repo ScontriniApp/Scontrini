@@ -59,7 +59,7 @@ class ShelfLabel extends StatelessWidget {
   static const ink = Color(0xFF1C1D1A);
 
   /// What the label's QR code opens when scanned.
-  static const qrLink = 'https://youtu.be/dQw4w9WgXcQ?si=T2WgO4j0cNmCg5pH';
+  static const qrLink = 'https://github.com/ScontriniApp/Scontrini';
 
   static final _qr = QrImage(
     QrCode(
